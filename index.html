@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отчёт до события</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #1a1a2e 0%, #0f0f1a 60%, #05050a 100%);
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 720px;
+    background: linear-gradient(145deg, #1e1e35, #15152a);
+    border: 1px solid rgba(120, 130, 200, 0.25);
+    border-radius: 24px;
+    padding: clamp(20px, 5vw, 48px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
+    text-align: center;
+  }
+
+  #gate { max-width: 420px; }
+
+  #gate h1 {
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: #b8c1ec;
+  }
+
+  #gate p {
+    color: #7a82a8;
+    font-size: .9rem;
+    margin-bottom: 24px;
+  }
+
+  input[type="password"] {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(120,130,200,.35);
+    background: #12121f;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  input[type="password"]:focus {
+    border-color: #6cffb0;
+    box-shadow: 0 0 0 3px rgba(108,255,176,.15);
+  }
+
+  button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6cffb0, #4ad8ff);
+    color: #07131a;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108,255,176,.3); }
+  button:active { transform: translateY(0); }
+
+  .error {
+    color: #ff6b6b;
+    font-size: .9rem;
+    margin-top: 10px;
+    min-height: 1.2em;
+  }
+
+  #site { display: none; }
+  #site.show { display: block; }
+
+  #site h1 {
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: #b8c1ec;
+  }
+
+  .sub {
+    font-size: clamp(.85rem, 2.2vw, 1rem);
+    color: #7a82a8;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+
+  .timer {
+    display: flex;
+    gap: clamp(8px, 2vw, 20px);
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+
+  .box {
+    min-width: clamp(64px, 14vw, 110px);
+    padding: clamp(12px, 2.5vw, 22px) clamp(8px, 2vw, 16px);
+    background: linear-gradient(145deg, #22223c, #17172c);
+    border: 1px solid rgba(120,130,200,.25);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+
+  .box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.7), 0 0 30px rgba(100,120,255,.25);
+  }
+
+  .num {
+    font-size: clamp(1.6rem, 5vw, 3rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff 0%, #8fa0ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .label {
+    font-size: clamp(.6rem, 1.5vw, .8rem);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #6c74a0;
+  }
+
+  .finished .num {
+    background: linear-gradient(180deg, #fff 0%, #6cffb0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .message {
+    margin-top: 10px;
+    font-size: clamp(.95rem, 2.6vw, 1.25rem);
+    line-height: 1.6;
+    color: #d6dcff;
+  }
+
+  .message .thanks { margin-bottom: 14px; }
+
+  .message .hint {
+    color: #7a82a8;
+    font-size: .9rem;
+    margin-bottom: 14px;
+  }
+
+  .puzzle {
+    margin-top: 8px;
+    display: inline-block;
+    padding: 14px;
+    border-radius: 16px;
+    background: #101020;
+    border: 1px solid rgba(120,130,200,.3);
+    box-shadow: inset 0 0 30px rgba(0,0,0,.6);
+  }
+
+  .puzzle svg {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div class="screen" id="gate">
+  <h1>Вход</h1>
+  <p>Введи пароль, чтобы открыть отчёт</p>
+  <input type="password" id="pass" placeholder="Пароль" autocomplete="off">
+  <button id="unlockBtn">Войти</button>
+  <div class="error" id="error"></div>
+</div>
+
+<!-- ОСНОВНОЙ САЙТ -->
+<div class="screen" id="site">
+  <h1>Отчёт до события</h1>
+  <div class="sub" id="targetLabel">—</div>
+
+  <div class="timer" id="timer">
+    <div class="box"><div class="num" id="days">00</div><div class="label">Дней</div></div>
+    <div class="box"><div class="num" id="hours">00</div><div class="label">Часов</div></div>
+    <div class="box"><div class="num" id="minutes">00</div><div class="label">Минут</div></div>
+  </div>
+
+  <div class="message hidden" id="message">
+    <p class="thanks">Я тебе очень благодарен за всё и хочу выразить благодарность.</p>
+    <p class="hint">Напиши мне код для получения подарка. Подсказка: где-то тут.</p>
+    <div class="puzzle">
+      <svg id="puzzleSvg" viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" aria-label="декор"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ====== НАСТРОЙКИ ====== */
+  const PASSWORD = "16853405qwerGOO7E";
+  const targetDate = new Date(2026, 0, 1, 0, 0, 1);
+
+  /* Текст, закодированный Морзе на картинке */
+  const SECRET_TEXT = "второй сайт";
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+
+  /* ====== ВХОД ПО ПАРОЛЮ ====== */
+  $("unlockBtn").addEventListener("click", () => {
+    const val = $("pass").value;
+    const err = $("error");
+    err.textContent = "";
+
+    if (val !== PASSWORD) {
+      err.textContent = "Неверный пароль";
+      return;
+    }
+
+    $("gate").style.display = "none";
+    $("site").classList.add("show");
+    startTimer();
+  });
+
+  $("pass").addEventListener("keydown", e => {
+    if (e.key === "Enter") $("unlockBtn").click();
+  });
+
+  /* ====== ТАЙМЕР ====== */
+  let intervalId = null;
+
+  function updateTimer() {
+    const diff = targetDate - new Date();
+
+    if (diff <= 0) {
+      $("days").textContent = "00";
+      $("hours").textContent = "00";
+      $("minutes").textContent = "00";
+      $("timer").classList.add("finished");
+      $("message").classList.remove("hidden");
+      buildMorse();
+      clearInterval(intervalId);
+      return;
+    }
+
+    $("days").textContent = pad(Math.floor(diff / 86400000));
+    $("hours").textContent = pad(Math.floor(diff / 3600000) % 24);
+    $("minutes").textContent = pad(Math.floor(diff / 60000) % 60);
+  }
+
+  function startTimer() {
+    const d = targetDate;
+    $("targetLabel").textContent =
+      `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} · ` +
+      `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    updateTimer();
+    intervalId = setInterval(updateTimer, 1000);
+  }
+
+  /* ====== АЗБУКА МОРЗЕ ====== */
+  const MORSE = {
+    "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+    "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+    "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+    "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+    "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+    "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+    "Y": "-.--", "Z": "--..",
+    "Й": ".---", "Ц": "-.-.", "У": "..-", "К": "-.-", "Е": ".", "Н": "-.",
+    "Г": "--.", "Ш": "----", "Щ": "--.-", "З": "--..", "Х": "....",
+    "Ъ": "--.--", "Ф": "..-.", "Ы": "-.--", "В": ".--", "А": ".-",
+    "П": ".--.", "Р": ".-.", "О": "---", "Л": ".-..", "Д": "-..",
+    "Ж": "...-", "Э": "..-..", "Я": ".-.-", "Ч": "---.", "С": "...",
+    "М": "--", "И": "..", "Т": "-", "Ь": "-..-", "Б": "-...", "Ю": "..--"
+  };
+
+  function buildMorse() {
+    const svg = $("puzzleSvg");
+    const NS = "http://www.w3.org/2000/svg";
+    svg.innerHTML = "";
+
+    // Точка = 1, тире = 3, пробел между символами = 3, между словами = 7 (в условных единицах)
+    const code = SECRET_TEXT.toUpperCase();
+    const words = code.split(" ");
+    const symbols = [];
+
+    words.forEach((word, wi) => {
+      for (let i = 0; i < word.length; i++) {
+        const seq = MORSE[word[i]] || "";
+        for (let j = 0; j < seq.length; j++) {
+          symbols.push(seq[j] === "." ? "dot" : "dash");
+        }
+        if (i < word.length - 1) symbols.push("letterGap");
+      }
+      if (wi < words.length - 1) symbols.push("wordGap");
+    });
+
+    // Размеры
+    const width = 640;
+    const height = 150;
+    const paddingX = 20;
+    const paddingY = 30;
+    const usableW = width - paddingX * 2;
+    const lineHeight = 26;
+
+    const dotW = 5;
+    const dashW = 18;
+    const gap = 7;
+    const letterGap = 12;
+    const wordGap = 22;
+
+    const rows = [];
+    let current = [];
+    let currentW = 0;
+
+    for (const s of symbols) {
+      let w = 0;
+      if (s === "dot") w = dotW;
+      else if (s === "dash") w = dashW;
+      else if (s === "letterGap") w = letterGap;
+      else if (s === "wordGap") w = wordGap;
+
+      if (currentW + w > usableW && current.length > 0) {
+        rows.push(current);
+        current = [];
+        currentW = 0;
+      }
+      current.push({ type: s, w });
+      currentW += w + gap;
+    }
+    if (current.length) rows.push(current);
+
+    const totalH = rows.length * lineHeight;
+    const startY = (height - totalH) / 2 + lineHeight / 2;
+
+    rows.forEach((row, r) => {
+      let x = paddingX;
+      const y = startY + r * lineHeight;
+
+      for (const item of row) {
+        if (item.type === "dot") {
+          const c = document.createElementNS(NS, "circle");
+          c.setAttribute("cx", x + dotW / 2);
+          c.setAttribute("cy", y);
+          c.setAttribute("r", 2.6);
+          c.setAttribute("fill", "#8fa0ff");
+          c.setAttribute("opacity", "0.88");
+          svg.appendChild(c);
+          x += dotW + gap;
+        } else if (item.type === "dash") {
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", x);
+          rect.setAttribute("y", y - 2.5);
+          rect.setAttribute("width", dashW);
+          rect.setAttribute("height", 5);
+          rect.setAttribute("rx", 2.5);
+          rect.setAttribute("fill", "#8fa0ff");
+          rect.setAttribute("opacity", "0.88");
+          svg.appendChild(rect);
+          x += dashW + gap;
+        } else if (item.type === "letterGap") {
+          x += letterGap + gap;
+        } else {
+          x += wordGap + gap;
+        }
+      }
+    });
+
+    // Декоративный шум
+    let seed = 4242;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", paddingX + rnd() * usableW);
+      c.setAttribute("cy", paddingY + rnd() * (height - paddingY * 2));
+      c.setAttribute("r", 0.5 + rnd() * 0.8);
+      c.setAttribute("fill", "#2a2a4a");
+      c.setAttribute("opacity", 0.5);
+      svg.appendChild(c);
+    }
+  }
+</script>
+</body>
+</html>
